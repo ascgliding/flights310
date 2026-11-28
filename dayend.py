@@ -414,7 +414,7 @@ def getpilot(somename):
             return thispilot
 
 
-def send_instr_email(thisdate, dayevents, instructor, tp, dp):
+def send_roster_email(thisdate, dayevents, instructor, tp, dp):
     """
     :param thisdate: The date in question.  Only sends one mail per date
     :param events: a list of calendar event objects provided by ics module
@@ -458,6 +458,31 @@ def send_instr_email(thisdate, dayevents, instructor, tp, dp):
         msg.add_recipient('ray@rayburns.nz')
         msg.add_body('</html>')
         msg.send()
+    if dp is not None:
+        msg = Mailer('Duty Pilot reminder')
+        msg.add_body('<html>')
+        msg.add_body('This is a reminder that you are duty pilot this weekend.')
+        msg.add_body('<br>')
+        msg.add_body('The duty pilot is a critical role for the smoothing running of club operations.')
+        msg.add_body('Your main role is to ensure the ground operations run smoothly.')
+        msg.add_body('That does not mean that you have to do everything, just ensure that someone is doing all the tasks.')
+        msg.add_body('In particular:')
+        msg.add_body('<ul>')
+        msg.add_body('<li>Ensure flights and payments are correctly recorded.</li>')
+        msg.add_body('<li>Ensure a wing runner is available for each launch. </li>')
+        msg.add_body('<li>Ensure visitors are correctly recorded on the log sheet. </li>')
+        msg.add_body('<li>Ensure trial flights have completed an indemnity form. </li>')
+        msg.add_body('</ul')
+        msg.add_body('<br>')
+        msg.add_body('If you cannot make your duty please organise a replacement. ')
+        msg.add_body('<B>Do not contact either the CFI or Warm Air expecting them to sort it out.</B> ')
+        msg.add_body('This is your responsibility.')
+        msg.add_body(f'TEST MODE: Mail would have been sent to {dp.fullname} at {dp.email}.')
+        msg.add_body('</html>')
+        msg.add_recipient('ray@rayburns.nz')
+        msg.send()
+        app.logger.info(f'Duty Pilot Reminder (TEST MODE) sent to {dp.fullname}')
+
 
 def send_summary_event_email(events):
     """
@@ -644,7 +669,7 @@ def clubemails(events):
         # build a  list of all items on this date....
         if lastdate is None or event.begin.to('local').date() != lastdate:
             if date_has_roster: # and len(dayevents) != 0:
-                send_instr_email(lastdate, dayevents, thisinstr, thistp, thisdp)
+                send_roster_email(lastdate, dayevents, thisinstr, thistp, thisdp)
                 # send_base_ops_email(lastdate, dayevents, thisinstr, thistp, thisdp)
             # now get ready for the next day
             dayevents = []
@@ -677,7 +702,7 @@ def clubemails(events):
     if date_has_roster:
         # here is what we do with it.
         # print("emailed")
-        send_instr_email(lastdate, dayevents, thisinstr, thistp, thisdp)
+        send_roster_email(lastdate, dayevents, thisinstr, thistp, thisdp)
         # send_base_ops_email(lastdate, dayevents, thisinstr, thistp, thisdp)
 
 
